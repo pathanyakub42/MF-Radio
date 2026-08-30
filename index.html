@@ -442,8 +442,8 @@
             appId: "1:567907499581:web:31e7f237c622ac31213454"
         };
 
-        // SHA-256 ENCRYPTED HASH OF "Yakubkhan42"
-        const ADMIN_HASH = "80f1e0cf5ec7caea9ea4d46bbf69ecdd45f5e6a9f4c02dd9f09514e86cd75f68";
+        // DIRECT PASSWORD MATCH (NO HASHING DELAYS)
+        const ADMIN_PASS = "Yakubkhan42";
 
         // Initialize Firebase
         firebase.initializeApp(firebaseConfig);
@@ -462,21 +462,6 @@
         });
 
         /* ==========================================================================
-           SHA-256 HASH UTILITY
-           ========================================================================== */
-        async function sha256(message) {
-            const msgBuffer = new TextEncoder().encode(message);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        async function verifyPassword(inputPassword) {
-            const inputHash = await sha256(inputPassword);
-            return inputHash === ADMIN_HASH;
-        }
-
-        /* ==========================================================================
            REALTIME FIREBASE SYNC & ADMIN CONTROLS
            ========================================================================== */
         function initFirebaseManager() {
@@ -488,10 +473,10 @@
             const typeSelect = document.getElementById('btn-type');
             const valueLabel = document.getElementById('value-label');
 
-            openBtn.addEventListener('click', async () => {
+            openBtn.addEventListener('click', () => {
                 if (!isAdminAuthenticated) {
                     const pass = prompt('Enter Admin Password:');
-                    if (pass && await verifyPassword(pass)) {
+                    if (pass && pass.trim() === ADMIN_PASS) {
                         isAdminAuthenticated = true;
                         showToast('Admin Access Granted!');
                     } else {
@@ -599,10 +584,10 @@
             attachCopyHandlers();
         }
 
-        window.editBtn = async function(key) {
+        window.editBtn = function(key) {
             if (!isAdminAuthenticated) {
                 const pass = prompt('Enter Admin Password:');
-                if (pass && await verifyPassword(pass)) {
+                if (pass && pass.trim() === ADMIN_PASS) {
                     isAdminAuthenticated = true;
                 } else {
                     alert('Incorrect Password!');
@@ -624,10 +609,10 @@
             document.getElementById('admin-modal').classList.add('active');
         };
 
-        window.deleteBtn = async function(key) {
+        window.deleteBtn = function(key) {
             if (!isAdminAuthenticated) {
                 const pass = prompt('Enter Admin Password:');
-                if (pass && await verifyPassword(pass)) {
+                if (pass && pass.trim() === ADMIN_PASS) {
                     isAdminAuthenticated = true;
                 } else {
                     alert('Incorrect Password!');
