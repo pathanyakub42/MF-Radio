@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FM Radio — Control Panel & App Landing</title>
+    <meta name="description" content="Download FM Radio for Android and access a fast, lightweight, and modern radio experience.">
+    <meta name="theme-color" content="#0a0d14">
+
+    <style>
+        /* ==========================================================================
+           1. VARIABLES & THEMING
+           ========================================================================== */
+        :root {
+            --bg-base: #07090e;
+            --bg-surface: #0e131f;
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(0, 242, 254, 0.35);
+            
+            --primary-cyan: #00f2fe;
+            --primary-blue: #4facfe;
+            --accent-violet: #7f00ff;
+            --danger-red: #ff4757;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            
+            --font-stack: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-full: 9999px;
+            
+            --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* ==========================================================================
+           2. RESET & BASE STYLES
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-stack);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; border: none; background: none; cursor: pointer; color: inherit; }
+
+        /* ==========================================================================
+           3. BACKGROUND & LIGHTING EFFECTS
+           ========================================================================== */
+        .bg-wrapper {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0; pointer-events: none; overflow: hidden;
+        }
+
+        .bg-grid {
+            position: absolute; inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(circle at 50% 30%, black 0%, transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at 50% 30%, black 0%, transparent 75%);
+        }
+
+        .glow-orb {
+            position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.35;
+            will-change: transform; animation: orbFloat 22s ease-in-out infinite alternate;
+        }
+
+        .orb-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; max-width: 600px; max-height: 600px; background: radial-gradient(circle, var(--primary-cyan) 0%, rgba(0, 242, 254, 0) 70%); }
+        .orb-2 { top: 40%; right: -15%; width: 55vw; height: 55vw; max-width: 650px; max-height: 650px; background: radial-gradient(circle, var(--accent-violet) 0%, rgba(127, 0, 255, 0) 70%); animation-delay: -7s; }
+        .orb-3 { bottom: -10%; left: 20%; width: 45vw; height: 45vw; max-width: 500px; max-height: 500px; background: radial-gradient(circle, var(--primary-blue) 0%, rgba(79, 172, 254, 0) 70%); animation-delay: -14s; }
+
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 30px) scale(1.08); }
+            100% { transform: translate(-30px, 50px) scale(0.95); }
+        }
+
+        .pointer-glow {
+            position: absolute; width: 500px; height: 500px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
+            transform: translate(-50%, -50%); transition: opacity 0.3s ease; opacity: 0; pointer-events: none;
+        }
+
+        #particle-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+        /* ==========================================================================
+           4. LAYOUT CONTAINER & TOP BAR WITH ADMIN MENU
+           ========================================================================== */
+        .app-container {
+            position: relative; z-index: 1; width: 100%; max-width: 1100px; margin: 0 auto;
+            padding: 0 20px; display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        .top-bar { padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-full); backdrop-filter: blur(12px);
+        }
+
+        .status-dot {
+            width: 8px; height: 8px; background-color: #10b981; border-radius: 50%;
+            box-shadow: 0 0 10px #10b981; animation: statusPulse 2s infinite;
+        }
+
+        @keyframes statusPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+        .status-text { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: var(--text-muted); }
+
+        .btn-admin-menu {
+            display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px;
+            background: linear-gradient(135deg, rgba(127, 0, 255, 0.25) 0%, rgba(0, 242, 254, 0.25) 100%);
+            border: 1px solid rgba(0, 242, 254, 0.4); border-radius: var(--radius-full);
+            color: var(--text-main); font-size: 0.85rem; font-weight: 700;
+            backdrop-filter: blur(10px); transition: all var(--transition-fast);
+        }
+
+        .btn-admin-menu:hover { box-shadow: 0 0 15px rgba(0, 242, 254, 0.4); transform: translateY(-2px); }
+
+        /* ==========================================================================
+           5. HERO SECTION
+           ========================================================================== */
+        .hero-section { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 36px 0 24px; }
+        .logo-wrapper { margin-bottom: 24px; }
+
+        .logo-glass-card {
+            width: 96px; height: 96px; padding: 16px; border-radius: 26px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(16px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); animation: floatIcon 6s ease-in-out infinite alternate;
+        }
+
+        .radio-logo-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.4)); }
+        @keyframes floatIcon { 0% { transform: translateY(0px); } 100% { transform: translateY(-8px); } }
+
+        .category-tag { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em; color: var(--primary-cyan); margin-bottom: 10px; text-transform: uppercase; }
+        .hero-title {
+            font-size: 2.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description { font-size: 1rem; color: var(--text-muted); max-width: 580px; margin: 0 auto 24px; line-height: 1.6; }
+        .pills-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 32px; }
+        .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-full); font-size: 0.82rem; color: var(--text-muted); font-weight: 500; }
+        .hero-cta-wrapper { width: 100%; max-width: 320px; }
+
+        /* ==========================================================================
+           6. BUTTONS & CARDS
+           ========================================================================== */
+        .btn-primary {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            gap: 12px; width: 100%; height: 56px; padding: 0 28px; border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, var(--primary-blue) 100%);
+            color: #040810; font-weight: 700; font-size: 1.05rem; overflow: hidden; transition: all var(--transition-fast);
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+        }
+
+        .btn-primary:hover { box-shadow: 0 0 35px rgba(0, 242, 254, 0.55); }
+        .btn-primary:active { transform: scale(0.97) !important; }
+
+        .btn-secondary {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; width: 100%; height: 46px; padding: 0 16px; border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main); font-weight: 600; font-size: 0.9rem; overflow: hidden; transition: all var(--transition-fast);
+        }
+
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.2); }
+        .btn-secondary.copied { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #10b981; }
+        .btn-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+        .ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.35); transform: scale(0); animation: rippleEffect 0.6s linear; pointer-events: none; }
+        @keyframes rippleEffect { to { transform: scale(4); opacity: 0; } }
+
+        .section-divider { height: 1px; width: 100%; max-width: 200px; margin: 32px auto; background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%); }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(20, 26, 40, 0.6) 0%, rgba(10, 14, 22, 0.4) 100%);
+            border: 1px solid var(--border-glass); backdrop-filter: blur(20px); border-radius: var(--radius-lg);
+            padding: 24px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4); transition: border-color var(--transition-fast);
+        }
+
+        .glass-card:hover { border-color: var(--border-hover); }
+        .config-section { width: 100%; margin-bottom: 48px; }
+        .config-header { text-align: center; margin-bottom: 24px; }
+        .section-title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+        .section-subtitle { font-size: 0.9rem; color: var(--text-muted); }
+
+        .config-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        .config-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 20px; position: relative; }
+        .config-info { display: flex; flex-direction: column; gap: 8px; }
+        .config-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); }
+
+        .config-value-box { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.05); padding: 10px 14px; border-radius: var(--radius-sm); overflow: hidden; }
+        .config-code { font-family: monospace; font-size: 0.88rem; color: var(--primary-cyan); word-break: break-all; }
+
+        .card-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }
+        .btn-action-sm { padding: 4px 8px; font-size: 0.7rem; border-radius: 6px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-muted); transition: all 0.2s; }
+        .btn-action-sm:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.15); }
+        .btn-action-sm.delete:hover { color: var(--danger-red); border-color: var(--danger-red); }
+
+        /* ==========================================================================
+           7. MODAL
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); z-index: 2000;
+            display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-container {
+            width: 100%; max-width: 480px; background: #0e1322; border: 1px solid var(--border-hover);
+            border-radius: var(--radius-lg); padding: 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            transform: translateY(20px); transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-container { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 1.25rem; font-weight: 700; color: var(--primary-cyan); }
+        .btn-close { font-size: 1.5rem; color: var(--text-muted); line-height: 1; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .form-input, .form-select {
+            width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.9rem; outline: none;
+        }
+
+        .form-input:focus, .form-select:focus { border-color: var(--primary-cyan); }
+        .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+
+        /* ==========================================================================
+           8. TOAST NOTIFICATION
+           ========================================================================== */
+        .toast-notification {
+            position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 40px);
+            display: flex; align-items: center; gap: 10px; padding: 12px 22px; background: rgba(14, 19, 31, 0.95);
+            border: 1px solid rgba(0, 242, 254, 0.3); border-radius: var(--radius-full); backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); opacity: 0; visibility: hidden; transition: all var(--transition-smooth);
+            z-index: 3000; pointer-events: none;
+        }
+
+        .toast-notification.active { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+        .toast-icon { width: 18px; height: 18px; color: #10b981; }
+        .toast-message { font-size: 0.88rem; font-weight: 600; color: var(--text-main); }
+
+        .footer { margin-top: auto; padding: 32px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; }
+        .copyright { font-size: 0.78rem; color: var(--text-dim); }
+
+        @media (min-width: 768px) {
+            .hero-section { padding: 56px 0 36px; }
+            .hero-title { font-size: 3.8rem; }
+            .config-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-wrapper" aria-hidden="true">
+        <div class="bg-grid"></div>
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+        <div id="pointer-glow" class="pointer-glow"></div>
+        <canvas id="particle-canvas"></canvas>
+    </div>
+
+    <div class="app-container">
+        <header class="top-bar">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">APK AVAILABLE</span>
+            </div>
+            
+            <button id="open-admin-menu" class="btn-admin-menu">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/></svg>
+                <span>Admin Panel</span>
+            </button>
+        </header>
+
+        <main>
+            <section class="hero-section">
+                <div class="logo-wrapper">
+                    <div class="logo-glass-card">
+                        <svg class="radio-logo-svg" viewBox="0 0 100 100" fill="none">
+                            <defs>
+                                <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00f2fe" />
+                                    <stop offset="100%" stop-color="#4facfe" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="50" cy="50" r="42" stroke="url(#logo-grad)" stroke-width="3" />
+                            <circle cx="50" cy="50" r="32" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+                            <path d="M 32 50 A 18 18 0 0 1 68 50" stroke="url(#logo-grad)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                            <path d="M 38 56 A 12 12 0 0 1 62 56" stroke="url(#logo-grad)" stroke-width="3" stroke-linecap="round" stroke-opacity="0.75" fill="none"/>
+                            <circle cx="50" cy="62" r="4" fill="#00f2fe" />
+                        </svg>
+                    </div>
+                </div>
+
+                <span class="category-tag">ANDROID APPLICATION</span>
+                <h1 class="hero-title">FM Radio</h1>
+                
+                <p class="hero-description">
+                    A smooth, lightweight and modern FM Radio experience designed for fast access, simple control and effortless everyday listening.
+                </p>
+
+                <div class="pills-container">
+                    <span class="pill">⚡ Fast</span>
+                    <span class="pill">📻 Radio</span>
+                    <span class="pill">📱 Android</span>
+                    <span class="pill">🚀 Lightweight</span>
+                </div>
+
+                <div class="hero-cta-wrapper">
+                    <a href="https://github.com/pathanyakub42/MF-Radio/releases/download/10.06.03/FM.Radio.apk" 
+                       class="btn-primary magnetic-btn js-download-btn" 
+                       download="FM.Radio.apk">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Download APK</span>
+                    </a>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <section class="config-section">
+                <div class="config-header">
+                    <h2 class="section-title">Quick Actions & Configs</h2>
+                    <p class="section-subtitle">Real-time live buttons synced across all devices.</p>
+                </div>
+
+                <div id="dynamic-buttons-grid" class="config-grid">
+                    <div class="glass-card config-card">
+                        <div class="config-info">
+                            <span class="config-label">Token ID</span>
+                            <div class="config-value-box"><code class="config-code">YOUR_TELEGRAM_BOT_TOKEN</code></div>
+                        </div>
+                        <button class="btn-secondary js-copy-btn" data-copy="YOUR_TELEGRAM_BOT_TOKEN" data-toast="Token ID copied">
+                            <span class="btn-text">Copy Token ID</span>
+                        </button>
+                    </div>
+
+                    <div class="glass-card config-card">
+                        <div class="config-info">
+                            <span class="config-label">Chat ID</span>
+                            <div class="config-value-box"><code class="config-code">5354495027</code></div>
+                        </div>
+                        <button class="btn-secondary js-copy-btn" data-copy="5354495027" data-toast="Chat ID copied">
+                            <span class="btn-text">Copy Chat ID</span>
+                        </button>
+                    </div>
+
+                    </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p class="copyright">&copy; 2026 FM Radio. Live Dynamic Control Center.</p>
+        </footer>
+    </div>
+
+    <div id="admin-modal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-heading" class="modal-title">Admin Controls</h3>
+                <button id="close-modal" class="btn-close">&times;</button>
+            </div>
+            
+            <form id="button-form">
+                <input type="hidden" id="edit-button-id" value="">
+
+                <div class="form-group">
+                    <label class="form-label">Button Type</label>
+                    <select id="btn-type" class="form-select">
+                        <option value="copy">Text Copy Button</option>
+                        <option value="download">Download / Open Link Button</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Button Title / Label</label>
+                    <input type="text" id="btn-label" class="form-input" placeholder="e.g., My Secret Key or Extra APK" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="value-label" class="form-label">Text to Copy</label>
+                    <input type="text" id="btn-value" class="form-input" placeholder="Paste value or URL link here" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-modal" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary" style="height: 46px; font-size: 0.95rem;">Save Button</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast-notification">
+        <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="toast-message" class="toast-message">Copied to clipboard</span>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <script>
+        /* ==========================================================================
+           FIREBASE CONFIGURATION
+           ========================================================================== */
+        const firebaseConfig = {
+            apiKey: "AIzaSyBbgwJSc6XL6Mc_B2QFKdiYlCLyg73Q8GU",
+            authDomain: "fm-radio-42.firebaseapp.com",
+            databaseURL: "https://fm-radio-42-default-rtdb.firebaseio.com",
+            projectId: "fm-radio-42",
+            storageBucket: "fm-radio-42.firebasestorage.app",
+            messagingSenderId: "567907499581",
+            appId: "1:567907499581:web:31e7f237c622ac31213454"
+        };
+
+        // SHA-256 ENCRYPTED HASH OF "Yakubkhan42"
+        const ADMIN_HASH = "80f1e0cf5ec7caea9ea4d46bbf69ecdd45f5e6a9f4c02dd9f09514e86cd75f68";
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const buttonsRef = database.ref('custom_buttons');
+
+        let customButtonsObj = {};
+        let isAdminAuthenticated = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initParticles();
+            initRippleEffect();
+            initPointerGlow();
+            initFirebaseManager();
+            attachCopyHandlers();
+        });
+
+        /* ==========================================================================
+           SHA-256 HASH UTILITY
+           ========================================================================== */
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function verifyPassword(inputPassword) {
+            const inputHash = await sha256(inputPassword);
+            return inputHash === ADMIN_HASH;
+        }
+
+        /* ==========================================================================
+           REALTIME FIREBASE SYNC & ADMIN CONTROLS
+           ========================================================================== */
+        function initFirebaseManager() {
+            const modal = document.getElementById('admin-modal');
+            const openBtn = document.getElementById('open-admin-menu');
+            const closeBtn = document.getElementById('close-modal');
+            const cancelBtn = document.getElementById('cancel-modal');
+            const form = document.getElementById('button-form');
+            const typeSelect = document.getElementById('btn-type');
+            const valueLabel = document.getElementById('value-label');
+
+            openBtn.addEventListener('click', async () => {
+                if (!isAdminAuthenticated) {
+                    const pass = prompt('Enter Admin Password:');
+                    if (pass && await verifyPassword(pass)) {
+                        isAdminAuthenticated = true;
+                        showToast('Admin Access Granted!');
+                    } else {
+                        alert('Incorrect Password!');
+                        return;
+                    }
+                }
+                resetForm();
+                document.getElementById('modal-heading').textContent = 'Add Custom Button';
+                modal.classList.add('active');
+            });
+
+            const closeModal = () => modal.classList.remove('active');
+            closeBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+
+            typeSelect.addEventListener('change', (e) => {
+                if (e.target.value === 'download') {
+                    valueLabel.textContent = 'Download URL / Link';
+                    document.getElementById('btn-value').placeholder = 'https://example.com/file.apk';
+                } else {
+                    valueLabel.textContent = 'Text to Copy';
+                    document.getElementById('btn-value').placeholder = 'Paste secret text or ID';
+                }
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('edit-button-id').value;
+                const type = document.getElementById('btn-type').value;
+                const label = document.getElementById('btn-label').value;
+                const value = document.getElementById('btn-value').value;
+
+                if (id) {
+                    buttonsRef.child(id).set({ type, label, value })
+                        .then(() => showToast('Button updated!'))
+                        .catch(() => showToast('Error saving!'));
+                } else {
+                    buttonsRef.push({ type, label, value })
+                        .then(() => showToast('New button added!'))
+                        .catch(() => showToast('Error saving!'));
+                }
+
+                closeModal();
+            });
+
+            // REAL-TIME SYNC FROM FIREBASE
+            buttonsRef.on('value', (snapshot) => {
+                customButtonsObj = snapshot.val() || {};
+                renderCustomButtons();
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('edit-button-id').value = '';
+            document.getElementById('btn-label').value = '';
+            document.getElementById('btn-value').value = '';
+            document.getElementById('btn-type').value = 'copy';
+            document.getElementById('value-label').textContent = 'Text to Copy';
+        }
+
+        function renderCustomButtons() {
+            const grid = document.getElementById('dynamic-buttons-grid');
+            document.querySelectorAll('.custom-card-item').forEach(el => el.remove());
+
+            Object.keys(customButtonsObj).forEach(key => {
+                const btn = customButtonsObj[key];
+                const card = document.createElement('div');
+                card.className = 'glass-card config-card custom-card-item';
+                
+                const actionButtons = isAdminAuthenticated ? `
+                    <div class="card-actions">
+                        <button class="btn-action-sm" onclick="editBtn('${key}')">Edit</button>
+                        <button class="btn-action-sm delete" onclick="deleteBtn('${key}')">Delete</button>
+                    </div>
+                ` : '';
+
+                if (btn.type === 'copy') {
+                    card.innerHTML = `
+                        ${actionButtons}
+                        <div class="config-info">
+                            <span class="config-label">${escapeHtml(btn.label)}</span>
+                            <div class="config-value-box"><code class="config-code">${escapeHtml(btn.value)}</code></div>
+                        </div>
+                        <button class="btn-secondary js-copy-btn" data-copy="${escapeHtml(btn.value)}" data-toast="${escapeHtml(btn.label)} copied">
+                            <span class="btn-text">Copy ${escapeHtml(btn.label)}</span>
+                        </button>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        ${actionButtons}
+                        <div class="config-info">
+                            <span class="config-label">${escapeHtml(btn.label)}</span>
+                            <div class="config-value-box"><code class="config-code">${escapeHtml(btn.value)}</code></div>
+                        </div>
+                        <a href="${escapeHtml(btn.value)}" target="_blank" download class="btn-primary" style="height:46px; font-size:0.9rem;">
+                            <span>Download / Open</span>
+                        </a>
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+
+            attachCopyHandlers();
+        }
+
+        window.editBtn = async function(key) {
+            if (!isAdminAuthenticated) {
+                const pass = prompt('Enter Admin Password:');
+                if (pass && await verifyPassword(pass)) {
+                    isAdminAuthenticated = true;
+                } else {
+                    alert('Incorrect Password!');
+                    return;
+                }
+            }
+
+            const btn = customButtonsObj[key];
+            if (!btn) return;
+
+            document.getElementById('edit-button-id').value = key;
+            document.getElementById('btn-type').value = btn.type;
+            document.getElementById('btn-label').value = btn.label;
+            document.getElementById('btn-value').value = btn.value;
+
+            document.getElementById('modal-heading').textContent = 'Edit Button';
+            document.getElementById('value-label').textContent = btn.type === 'download' ? 'Download URL / Link' : 'Text to Copy';
+            
+            document.getElementById('admin-modal').classList.add('active');
+        };
+
+        window.deleteBtn = async function(key) {
+            if (!isAdminAuthenticated) {
+                const pass = prompt('Enter Admin Password:');
+                if (pass && await verifyPassword(pass)) {
+                    isAdminAuthenticated = true;
+                } else {
+                    alert('Incorrect Password!');
+                    return;
+                }
+            }
+
+            if (confirm('Delete this button live for everyone?')) {
+                buttonsRef.child(key).remove()
+                    .then(() => showToast('Button deleted!'));
+            }
+        };
+
+        function escapeHtml(str) {
+            return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;") : '';
+        }
+
+        /* ==========================================================================
+           COPY & UI UTILITIES
+           ========================================================================== */
+        function attachCopyHandlers() {
+            document.querySelectorAll('.js-copy-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const text = btn.getAttribute('data-copy');
+                    const toastMsg = btn.getAttribute('data-toast') || 'Copied';
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast(toastMsg);
+                        btn.classList.add('copied');
+                        const textSpan = btn.querySelector('.btn-text');
+                        if (textSpan) textSpan.textContent = 'Copied ✓';
+                        setTimeout(() => {
+                            btn.classList.remove('copied');
+                            if (textSpan) textSpan.textContent = btn.getAttribute('data-toast').replace('copied', '').trim() || 'Copy';
+                        }, 1500);
+                    });
+                };
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toast-message');
+            msg.textContent = message;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 2000);
+        }
+
+        function initParticles() {
+            const canvas = document.getElementById('particle-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            function create() {
+                particles = [];
+                const count = window.innerWidth < 768 ? 10 : 20;
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        radius: Math.random() * 1.5 + 0.5,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3
+                    });
+                }
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(0, 242, 254, 0.3)'; ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            window.addEventListener('resize', () => { resize(); create(); });
+            resize(); create(); draw();
+        }
+
+        function initRippleEffect() {
+            document.querySelectorAll('.btn-primary, .btn-secondary').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    const rect = this.getBoundingClientRect();
+                    const ripple = document.createElement('span');
+                    const diameter = Math.max(rect.width, rect.height);
+                    ripple.style.width = ripple.style.height = `${diameter}px`;
+                    ripple.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+                    ripple.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+                    ripple.classList.add('ripple');
+                    this.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+        }
+
+        function initPointerGlow() {
+            const glow = document.getElementById('pointer-glow');
+            if (!glow || 'ontouchstart' in window) return;
+            window.addEventListener('mousemove', e => {
+                glow.style.left = `${e.clientX}px`;
+                glow.style.top = `${e.clientY}px`;
+                glow.style.opacity = '1';
+            });
+        }
+    </script>
+</body>
+</html>
