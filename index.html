@@ -107,7 +107,7 @@
         #particle-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
         /* ==========================================================================
-           4. LAYOUT CONTAINER & TOP BAR WITH ADMIN MENU
+           4. LAYOUT CONTAINER & TOP BAR
            ========================================================================== */
         .app-container {
             position: relative; z-index: 1; width: 100%; max-width: 1100px; margin: 0 auto;
@@ -166,7 +166,7 @@
         .hero-description { font-size: 1rem; color: var(--text-muted); max-width: 580px; margin: 0 auto 24px; line-height: 1.6; }
         .pills-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 32px; }
         .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-full); font-size: 0.82rem; color: var(--text-muted); font-weight: 500; }
-        .hero-cta-wrapper { width: 100%; max-width: 320px; }
+        .hero-cta-wrapper { width: 100%; max-width: 320px; position: relative; }
 
         /* ==========================================================================
            6. BUTTONS & CARDS
@@ -206,7 +206,7 @@
 
         .glass-card:hover { border-color: var(--border-hover); }
         .config-section { width: 100%; margin-bottom: 48px; }
-        .config-header { text-align: center; margin-bottom: 24px; }
+        .config-header { text-align: center; margin-bottom: 24px; position: relative; }
         .section-title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
         .section-subtitle { font-size: 0.9rem; color: var(--text-muted); }
 
@@ -219,9 +219,18 @@
         .config-code { font-family: monospace; font-size: 0.88rem; color: var(--primary-cyan); word-break: break-all; }
 
         .card-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }
-        .btn-action-sm { padding: 4px 8px; font-size: 0.7rem; border-radius: 6px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-muted); transition: all 0.2s; }
-        .btn-action-sm:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.15); }
+        .btn-action-sm { padding: 4px 8px; font-size: 0.7rem; border-radius: 6px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-muted); transition: all 0.2s; }
+        .btn-action-sm:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.2); }
         .btn-action-sm.delete:hover { color: var(--danger-red); border-color: var(--danger-red); }
+
+        .btn-add-new {
+            margin-top: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 10px 20px; border-radius: var(--radius-full); background: rgba(0, 242, 254, 0.15);
+            border: 1px solid var(--primary-cyan); color: var(--primary-cyan); font-weight: 700; font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-add-new:hover { background: var(--primary-cyan); color: #040810; }
 
         /* ==========================================================================
            7. MODAL
@@ -271,6 +280,8 @@
         .footer { margin-top: auto; padding: 32px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; }
         .copyright { font-size: 0.78rem; color: var(--text-dim); }
 
+        .hidden { display: none !important; }
+
         @media (min-width: 768px) {
             .hero-section { padding: 56px 0 36px; }
             .hero-title { font-size: 3.8rem; }
@@ -298,7 +309,7 @@
             
             <button id="open-admin-menu" class="btn-admin-menu">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/></svg>
-                <span>Admin Panel</span>
+                <span id="admin-btn-text">Admin Panel</span>
             </button>
         </header>
 
@@ -336,12 +347,16 @@
                     <span class="pill">🚀 Lightweight</span>
                 </div>
 
+                <!-- MAIN MAIN HERO DOWNLOAD CTA BUTTON -->
                 <div class="hero-cta-wrapper">
-                    <a href="https://github.com/pathanyakub42/MF-Radio/releases/download/10.06.03/FM.Radio.apk" 
+                    <div id="hero-admin-actions" class="card-actions hidden">
+                        <button class="btn-action-sm" onclick="editMainApkBtn()">Edit Link</button>
+                    </div>
+                    <a id="main-apk-download-btn" href="https://github.com/pathanyakub42/MF-Radio/releases/download/10.06.03/FM.Radio.apk" 
                        class="btn-primary magnetic-btn js-download-btn" 
-                       download="FM.Radio.apk">
+                       download="FM.Radio.apk" target="_blank">
                         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Download APK</span>
+                        <span id="main-apk-btn-text">Download APK</span>
                     </a>
                 </div>
             </section>
@@ -352,30 +367,18 @@
                 <div class="config-header">
                     <h2 class="section-title">Quick Actions & Configs</h2>
                     <p class="section-subtitle">Real-time live buttons synced across all devices.</p>
+
+                    <!-- ADD NEW BUTTON TRIGGER (ONLY VISIBLE AFTER ADMIN LOGIN) -->
+                    <button id="add-new-btn-trigger" class="btn-add-new hidden">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>+ Add New Button</span>
+                    </button>
                 </div>
 
+                <!-- DYNAMIC BUTTONS GRID -->
                 <div id="dynamic-buttons-grid" class="config-grid">
-                    <div class="glass-card config-card">
-                        <div class="config-info">
-                            <span class="config-label">Token ID</span>
-                            <div class="config-value-box"><code class="config-code">YOUR_TELEGRAM_BOT_TOKEN</code></div>
-                        </div>
-                        <button class="btn-secondary js-copy-btn" data-copy="YOUR_TELEGRAM_BOT_TOKEN" data-toast="Token ID copied">
-                            <span class="btn-text">Copy Token ID</span>
-                        </button>
-                    </div>
-
-                    <div class="glass-card config-card">
-                        <div class="config-info">
-                            <span class="config-label">Chat ID</span>
-                            <div class="config-value-box"><code class="config-code">5354495027</code></div>
-                        </div>
-                        <button class="btn-secondary js-copy-btn" data-copy="5354495027" data-toast="Chat ID copied">
-                            <span class="btn-text">Copy Chat ID</span>
-                        </button>
-                    </div>
-
-                    </div>
+                    <!-- Dynamic cards will load here via Firebase -->
+                </div>
             </section>
         </main>
 
@@ -384,6 +387,7 @@
         </footer>
     </div>
 
+    <!-- ADMIN MODAL FORM -->
     <div id="admin-modal" class="modal-overlay">
         <div class="modal-container">
             <div class="modal-header">
@@ -404,7 +408,7 @@
 
                 <div class="form-group">
                     <label class="form-label">Button Title / Label</label>
-                    <input type="text" id="btn-label" class="form-input" placeholder="e.g., My Secret Key or Extra APK" required>
+                    <input type="text" id="btn-label" class="form-input" placeholder="e.g., Token ID or Main APK Link" required>
                 </div>
 
                 <div class="form-group">
@@ -425,6 +429,7 @@
         <span id="toast-message" class="toast-message">Copied to clipboard</span>
     </div>
 
+    <!-- FIREBASE SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
@@ -442,13 +447,12 @@
             appId: "1:567907499581:web:31e7f237c622ac31213454"
         };
 
-        // DIRECT PASSWORD MATCH (NO HASHING DELAYS)
         const ADMIN_PASS = "Yakubkhan42";
 
-        // Initialize Firebase
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         const buttonsRef = database.ref('custom_buttons');
+        const mainApkRef = database.ref('main_apk_settings');
 
         let customButtonsObj = {};
         let isAdminAuthenticated = false;
@@ -458,34 +462,70 @@
             initRippleEffect();
             initPointerGlow();
             initFirebaseManager();
-            attachCopyHandlers();
+            initDefaultDataIfNeeded();
         });
+
+        /* ==========================================================================
+           INITIALIZE DEFAULT CARDS ON FIREBASE (ONCE)
+           ========================================================================== */
+        function initDefaultDataIfNeeded() {
+            buttonsRef.once('value', (snapshot) => {
+                if (!snapshot.exists()) {
+                    // Seed default Token & Chat ID into Firebase
+                    buttonsRef.push({ type: 'copy', label: 'Token ID', value: 'YOUR_TELEGRAM_BOT_TOKEN' });
+                    buttonsRef.push({ type: 'copy', label: 'Chat ID', value: '5354495027' });
+                }
+            });
+
+            mainApkRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                const mainBtn = document.getElementById('main-apk-download-btn');
+                const mainBtnText = document.getElementById('main-apk-btn-text');
+                if (data && data.url) {
+                    mainBtn.href = data.url;
+                    if (data.label) mainBtnText.textContent = data.label;
+                }
+            });
+        }
 
         /* ==========================================================================
            REALTIME FIREBASE SYNC & ADMIN CONTROLS
            ========================================================================== */
         function initFirebaseManager() {
             const modal = document.getElementById('admin-modal');
-            const openBtn = document.getElementById('open-admin-menu');
+            const openAdminBtn = document.getElementById('open-admin-menu');
+            const adminBtnText = document.getElementById('admin-btn-text');
+            const addNewTrigger = document.getElementById('add-new-btn-trigger');
+            const heroAdminActions = document.getElementById('hero-admin-actions');
             const closeBtn = document.getElementById('close-modal');
             const cancelBtn = document.getElementById('cancel-modal');
             const form = document.getElementById('button-form');
             const typeSelect = document.getElementById('btn-type');
             const valueLabel = document.getElementById('value-label');
 
-            openBtn.addEventListener('click', () => {
+            // ADMIN LOGIN CLICK
+            openAdminBtn.addEventListener('click', () => {
                 if (!isAdminAuthenticated) {
                     const pass = prompt('Enter Admin Password:');
                     if (pass && pass.trim() === ADMIN_PASS) {
                         isAdminAuthenticated = true;
-                        showToast('Admin Access Granted!');
-                    } else {
+                        adminBtnText.textContent = 'Admin Active ✓';
+                        addNewTrigger.classList.remove('hidden');
+                        heroAdminActions.classList.remove('hidden');
+                        showToast('Admin Mode Unlocked!');
+                        renderCustomButtons(); // re-render to show edit/delete buttons
+                    } else if (pass) {
                         alert('Incorrect Password!');
-                        return;
                     }
+                } else {
+                    showToast('Admin Mode is already Active');
                 }
+            });
+
+            // ADD NEW BUTTON CLICK
+            addNewTrigger.addEventListener('click', () => {
                 resetForm();
-                document.getElementById('modal-heading').textContent = 'Add Custom Button';
+                document.getElementById('modal-heading').textContent = 'Add New Button';
                 modal.classList.add('active');
             });
 
@@ -510,7 +550,11 @@
                 const label = document.getElementById('btn-label').value;
                 const value = document.getElementById('btn-value').value;
 
-                if (id) {
+                if (id === 'MAIN_APK_LINK') {
+                    mainApkRef.set({ label, url: value })
+                        .then(() => showToast('Main Download Link updated!'))
+                        .catch(() => showToast('Error saving!'));
+                } else if (id) {
                     buttonsRef.child(id).set({ type, label, value })
                         .then(() => showToast('Button updated!'))
                         .catch(() => showToast('Error saving!'));
@@ -540,12 +584,12 @@
 
         function renderCustomButtons() {
             const grid = document.getElementById('dynamic-buttons-grid');
-            document.querySelectorAll('.custom-card-item').forEach(el => el.remove());
+            grid.innerHTML = '';
 
             Object.keys(customButtonsObj).forEach(key => {
                 const btn = customButtonsObj[key];
                 const card = document.createElement('div');
-                card.className = 'glass-card config-card custom-card-item';
+                card.className = 'glass-card config-card';
                 
                 const actionButtons = isAdminAuthenticated ? `
                     <div class="card-actions">
@@ -584,17 +628,22 @@
             attachCopyHandlers();
         }
 
-        window.editBtn = function(key) {
-            if (!isAdminAuthenticated) {
-                const pass = prompt('Enter Admin Password:');
-                if (pass && pass.trim() === ADMIN_PASS) {
-                    isAdminAuthenticated = true;
-                } else {
-                    alert('Incorrect Password!');
-                    return;
-                }
-            }
+        window.editMainApkBtn = function() {
+            const mainBtn = document.getElementById('main-apk-download-btn');
+            const mainBtnText = document.getElementById('main-apk-btn-text');
 
+            document.getElementById('edit-button-id').value = 'MAIN_APK_LINK';
+            document.getElementById('btn-type').value = 'download';
+            document.getElementById('btn-label').value = mainBtnText.textContent;
+            document.getElementById('btn-value').value = mainBtn.href;
+
+            document.getElementById('modal-heading').textContent = 'Edit Main APK Link';
+            document.getElementById('value-label').textContent = 'Download URL / Link';
+            
+            document.getElementById('admin-modal').classList.add('active');
+        };
+
+        window.editBtn = function(key) {
             const btn = customButtonsObj[key];
             if (!btn) return;
 
@@ -610,16 +659,6 @@
         };
 
         window.deleteBtn = function(key) {
-            if (!isAdminAuthenticated) {
-                const pass = prompt('Enter Admin Password:');
-                if (pass && pass.trim() === ADMIN_PASS) {
-                    isAdminAuthenticated = true;
-                } else {
-                    alert('Incorrect Password!');
-                    return;
-                }
-            }
-
             if (confirm('Delete this button live for everyone?')) {
                 buttonsRef.child(key).remove()
                     .then(() => showToast('Button deleted!'));
